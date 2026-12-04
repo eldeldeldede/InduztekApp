@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
@@ -19,9 +21,22 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    signingConfigs {
+        create("release") {
+            val propiedades = Properties()
+            val archivo = rootProject.file("keystore.properties")
+            if (archivo.exists()) archivo.inputStream().use { propiedades.load(it) }
+            storeFile = rootProject.file(propiedades.getProperty("storeFile", "keystore/induztek.jks"))
+            storePassword = propiedades.getProperty("storePassword")
+            keyAlias = propiedades.getProperty("keyAlias", "induztek")
+            keyPassword = propiedades.getProperty("keyPassword")
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = false
+            signingConfig = signingConfigs.getByName("release")
         }
     }
     compileOptions {
