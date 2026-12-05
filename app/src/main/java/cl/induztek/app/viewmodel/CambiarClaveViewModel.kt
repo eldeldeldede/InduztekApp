@@ -31,7 +31,10 @@ class CambiarClaveViewModel(application: Application) : AndroidViewModel(applica
     fun onActualCambia(v: String) = _uiState.update { it.copy(actual = v, errorActual = null, errorGeneral = null) }
     fun onNuevaCambia(v: String) = _uiState.update { it.copy(nueva = v, errorNueva = null, errorGeneral = null) }
     fun onConfirmacionCambia(v: String) = _uiState.update { it.copy(confirmacion = v, errorConfirmacion = null, errorGeneral = null) }
-    fun onAlternarVisibilidad() = _uiState.update { it.copy(clavesVisibles = !it.clavesVisibles) }
+
+    fun onAlternarActual() = _uiState.update { it.copy(actualVisible = !it.actualVisible) }
+    fun onAlternarNueva() = _uiState.update { it.copy(nuevaVisible = !it.nuevaVisible) }
+    fun onAlternarConfirmacion() = _uiState.update { it.copy(confirmacionVisible = !it.confirmacionVisible) }
 
     // `alExito` recibe el usuario ya actualizado (debeCambiarContrasena = false)
     fun onGuardar(usuario: Usuario, alExito: (Usuario) -> Unit) {

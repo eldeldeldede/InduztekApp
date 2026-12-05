@@ -29,7 +29,8 @@ class RecuperarClaveViewModel : ViewModel() {
     fun onCodigoCambia(v: String) = _uiState.update { it.copy(codigo = v.trim(), errorCodigo = null, errorGeneral = null) }
     fun onNuevaCambia(v: String) = _uiState.update { it.copy(nueva = v, errorNueva = null, errorGeneral = null) }
     fun onConfirmacionCambia(v: String) = _uiState.update { it.copy(confirmacion = v, errorConfirmacion = null, errorGeneral = null) }
-    fun onAlternarVisibilidad() = _uiState.update { it.copy(clavesVisibles = !it.clavesVisibles) }
+    fun onAlternarNueva() = _uiState.update { it.copy(nuevaVisible = !it.nuevaVisible) }
+    fun onAlternarConfirmacion() = _uiState.update { it.copy(confirmacionVisible = !it.confirmacionVisible) }
 
     // Volver al paso 1 (por si se equivocó de correo o el código venció)
     fun onPedirOtroCodigo() = _uiState.update {

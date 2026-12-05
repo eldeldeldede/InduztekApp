@@ -52,7 +52,8 @@ fun RecuperarClaveScreen(
         onCodigoCambia = viewModel::onCodigoCambia,
         onNuevaCambia = viewModel::onNuevaCambia,
         onConfirmacionCambia = viewModel::onConfirmacionCambia,
-        onAlternarVisibilidad = viewModel::onAlternarVisibilidad,
+        onAlternarNueva = viewModel::onAlternarNueva,
+        onAlternarConfirmacion = viewModel::onAlternarConfirmacion,
         onSolicitarCodigo = viewModel::onSolicitarCodigo,
         onConfirmar = { viewModel.onConfirmar(onClaveCambiada) },
         onPedirOtroCodigo = viewModel::onPedirOtroCodigo,
@@ -67,7 +68,8 @@ fun RecuperarClaveContent(
     onCodigoCambia: (String) -> Unit,
     onNuevaCambia: (String) -> Unit,
     onConfirmacionCambia: (String) -> Unit,
-    onAlternarVisibilidad: () -> Unit,
+    onAlternarNueva: () -> Unit,
+    onAlternarConfirmacion: () -> Unit,
     onSolicitarCodigo: () -> Unit,
     onConfirmar: () -> Unit,
     onPedirOtroCodigo: () -> Unit,
@@ -129,16 +131,16 @@ fun RecuperarClaveContent(
                             valor = uiState.nueva,
                             onValorCambia = onNuevaCambia,
                             etiqueta = stringResource(R.string.campo_clave_nueva),
-                            visible = uiState.clavesVisibles,
-                            onAlternarVisible = onAlternarVisibilidad,
+                            visible = uiState.nuevaVisible,
+                            onAlternarVisible = onAlternarNueva,
                             error = uiState.errorNueva
                         )
                         CampoContrasena(
                             valor = uiState.confirmacion,
                             onValorCambia = onConfirmacionCambia,
                             etiqueta = stringResource(R.string.campo_clave_confirmar),
-                            visible = uiState.clavesVisibles,
-                            onAlternarVisible = onAlternarVisibilidad,
+                            visible = uiState.confirmacionVisible,
+                            onAlternarVisible = onAlternarConfirmacion,
                             error = uiState.errorConfirmacion
                         )
                         AnimatedVisibility(visible = uiState.errorGeneral != null) {
@@ -171,7 +173,7 @@ private fun RecuperarPaso1Preview() {
         RecuperarClaveContent(
             uiState = RecuperarClaveUiState(),
             onCorreoCambia = {}, onCodigoCambia = {}, onNuevaCambia = {}, onConfirmacionCambia = {},
-            onAlternarVisibilidad = {}, onSolicitarCodigo = {}, onConfirmar = {}, onPedirOtroCodigo = {}, onVolver = {}
+            onAlternarNueva = {}, onAlternarConfirmacion = {}, onSolicitarCodigo = {}, onConfirmar = {}, onPedirOtroCodigo = {}, onVolver = {}
         )
     }
 }

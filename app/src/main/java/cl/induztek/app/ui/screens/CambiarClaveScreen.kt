@@ -60,7 +60,9 @@ fun CambiarClaveScreen(
         onActualCambia = viewModel::onActualCambia,
         onNuevaCambia = viewModel::onNuevaCambia,
         onConfirmacionCambia = viewModel::onConfirmacionCambia,
-        onAlternarVisibilidad = viewModel::onAlternarVisibilidad,
+        onAlternarActual = viewModel::onAlternarActual,
+        onAlternarNueva = viewModel::onAlternarNueva,
+        onAlternarConfirmacion = viewModel::onAlternarConfirmacion,
         onGuardar = { viewModel.onGuardar(usuario, onClaveCambiada) },
         onCerrarSesion = onCerrarSesion,
         obligatorio = obligatorio,
@@ -76,7 +78,9 @@ fun CambiarClaveContent(
     onActualCambia: (String) -> Unit,
     onNuevaCambia: (String) -> Unit,
     onConfirmacionCambia: (String) -> Unit,
-    onAlternarVisibilidad: () -> Unit,
+    onAlternarActual: () -> Unit,
+    onAlternarNueva: () -> Unit,
+    onAlternarConfirmacion: () -> Unit,
     onGuardar: () -> Unit,
     onCerrarSesion: () -> Unit,
     obligatorio: Boolean = true,
@@ -125,24 +129,24 @@ fun CambiarClaveContent(
                         etiqueta = stringResource(
                             if (obligatorio) R.string.campo_clave_actual else R.string.campo_clave_actual_voluntaria
                         ),
-                        visible = uiState.clavesVisibles,
-                        onAlternarVisible = onAlternarVisibilidad,
+                        visible = uiState.actualVisible,
+                        onAlternarVisible = onAlternarActual,
                         error = uiState.errorActual
                     )
                     CampoContrasena(
                         valor = uiState.nueva,
                         onValorCambia = onNuevaCambia,
                         etiqueta = stringResource(R.string.campo_clave_nueva),
-                        visible = uiState.clavesVisibles,
-                        onAlternarVisible = onAlternarVisibilidad,
+                        visible = uiState.nuevaVisible,
+                        onAlternarVisible = onAlternarNueva,
                         error = uiState.errorNueva
                     )
                     CampoContrasena(
                         valor = uiState.confirmacion,
                         onValorCambia = onConfirmacionCambia,
                         etiqueta = stringResource(R.string.campo_clave_confirmar),
-                        visible = uiState.clavesVisibles,
-                        onAlternarVisible = onAlternarVisibilidad,
+                        visible = uiState.confirmacionVisible,
+                        onAlternarVisible = onAlternarConfirmacion,
                         error = uiState.errorConfirmacion
                     )
                     AnimatedVisibility(visible = uiState.errorGeneral != null) {
@@ -177,7 +181,7 @@ private fun CambiarClavePreview() {
         CambiarClaveContent(
             uiState = CambiarClaveUiState(errorNueva = "Debe tener al menos 6 caracteres"),
             onActualCambia = {}, onNuevaCambia = {}, onConfirmacionCambia = {},
-            onAlternarVisibilidad = {}, onGuardar = {}, onCerrarSesion = {}
+            onAlternarActual = {}, onAlternarNueva = {}, onAlternarConfirmacion = {}, onGuardar = {}, onCerrarSesion = {}
         )
     }
 }
