@@ -14,18 +14,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -34,10 +29,12 @@ import cl.induztek.app.R
 import cl.induztek.app.model.NuevoProtocoloUiState
 import cl.induztek.app.model.TipoVisita
 import cl.induztek.app.model.Usuario
+import cl.induztek.app.ui.components.BarraSuperior
 import cl.induztek.app.ui.components.BotonPrincipal
 import cl.induztek.app.ui.components.CampoTexto
 import cl.induztek.app.ui.components.ListaDesplegable
 import cl.induztek.app.ui.components.MensajeError
+import cl.induztek.app.ui.components.OpcionesMenu
 import cl.induztek.app.ui.components.TarjetaSeccion
 import cl.induztek.app.ui.theme.Dimens
 import cl.induztek.app.ui.theme.InduztekAppTheme
@@ -48,6 +45,7 @@ fun NuevoProtocoloScreen(
     idEquipo: Long,
     usuario: Usuario,
     onVolver: () -> Unit,
+    menu: OpcionesMenu? = null,
     onProtocoloListo: (Long) -> Unit,
     viewModel: NuevoProtocoloViewModel = viewModel()
 ) {
@@ -65,6 +63,7 @@ fun NuevoProtocoloScreen(
     NuevoProtocoloContent(
         uiState = uiState,
         onVolver = onVolver,
+        menu = menu,
         onOtCambia = viewModel::onOtCambia,
         onTipoVisitaCambia = viewModel::onTipoVisitaCambia,
         onIngenieroSeleccionado = viewModel::onIngenieroSeleccionado,
@@ -78,6 +77,7 @@ fun NuevoProtocoloScreen(
 fun NuevoProtocoloContent(
     uiState: NuevoProtocoloUiState,
     onVolver: () -> Unit,
+    menu: OpcionesMenu? = null,
     onOtCambia: (String) -> Unit,
     onTipoVisitaCambia: (TipoVisita) -> Unit,
     onIngenieroSeleccionado: (Long) -> Unit,
@@ -86,21 +86,10 @@ fun NuevoProtocoloContent(
 ) {
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.titulo_nuevo_protocolo)) },
-                navigationIcon = {
-                    IconButton(onClick = onVolver) {
-                        Icon(
-                            painter = painterResource(R.drawable.ic_volver),
-                            contentDescription = stringResource(R.string.cd_volver)
-                        )
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.primary,
-                    titleContentColor = MaterialTheme.colorScheme.onPrimary,
-                    navigationIconContentColor = MaterialTheme.colorScheme.onPrimary
-                )
+            BarraSuperior(
+                titulo = stringResource(R.string.titulo_nuevo_protocolo),
+                onVolver = onVolver,
+                menu = menu
             )
         },
         containerColor = MaterialTheme.colorScheme.background

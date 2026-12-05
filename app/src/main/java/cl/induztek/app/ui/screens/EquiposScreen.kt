@@ -19,8 +19,6 @@ import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -35,8 +33,10 @@ import cl.induztek.app.model.Equipo
 import cl.induztek.app.model.EquiposUiState
 import cl.induztek.app.model.Instalacion
 import cl.induztek.app.model.Usuario
+import cl.induztek.app.ui.components.BarraSuperior
 import cl.induztek.app.ui.components.BotonSecundario
 import cl.induztek.app.ui.components.CampoTexto
+import cl.induztek.app.ui.components.OpcionesMenu
 import cl.induztek.app.ui.theme.Dimens
 import cl.induztek.app.ui.theme.InduztekAppTheme
 import cl.induztek.app.viewmodel.EquiposViewModel
@@ -45,6 +45,7 @@ import cl.induztek.app.viewmodel.EquiposViewModel
 fun EquiposScreen(
     usuario: Usuario,
     onVolver: () -> Unit,
+    menu: OpcionesMenu? = null,
     onAltaEquipo: () -> Unit,
     onVerHistorial: (Long) -> Unit,
     onNuevoProtocolo: (Long) -> Unit,
@@ -59,6 +60,7 @@ fun EquiposScreen(
         usuario = usuario,
         onBuscar = viewModel::buscar,
         onVolver = onVolver,
+        menu = menu,
         onAltaEquipo = onAltaEquipo,
         onVerHistorial = onVerHistorial,
         onNuevoProtocolo = onNuevoProtocolo,
@@ -74,6 +76,7 @@ fun EquiposContent(
     usuario: Usuario,
     onBuscar: (String) -> Unit,
     onVolver: () -> Unit,
+    menu: OpcionesMenu? = null,
     onAltaEquipo: () -> Unit,
     onVerHistorial: (Long) -> Unit,
     onNuevoProtocolo: (Long) -> Unit,
@@ -82,21 +85,10 @@ fun EquiposContent(
 ) {
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text(uiState.instalacion?.nombre ?: stringResource(R.string.titulo_equipos)) },
-                navigationIcon = {
-                    IconButton(onClick = onVolver) {
-                        Icon(
-                            painter = painterResource(R.drawable.ic_volver),
-                            contentDescription = stringResource(R.string.cd_volver)
-                        )
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.primary,
-                    titleContentColor = MaterialTheme.colorScheme.onPrimary,
-                    navigationIconContentColor = MaterialTheme.colorScheme.onPrimary
-                )
+            BarraSuperior(
+                titulo = uiState.instalacion?.nombre ?: stringResource(R.string.titulo_equipos),
+                onVolver = onVolver,
+                menu = menu
             )
         },
         floatingActionButton = {

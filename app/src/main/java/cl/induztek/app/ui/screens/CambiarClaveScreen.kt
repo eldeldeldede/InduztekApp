@@ -11,12 +11,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.ui.res.painterResource
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -28,11 +23,13 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import cl.induztek.app.R
 import cl.induztek.app.model.CambiarClaveUiState
 import cl.induztek.app.model.Usuario
+import cl.induztek.app.ui.components.BarraSuperior
 import cl.induztek.app.ui.components.BotonPrincipal
 import cl.induztek.app.ui.components.BotonSecundario
 import cl.induztek.app.ui.components.CampoContrasena
 import cl.induztek.app.ui.components.EncabezadoMarca
 import cl.induztek.app.ui.components.MensajeError
+import cl.induztek.app.ui.components.OpcionesMenu
 import cl.induztek.app.ui.components.TarjetaSeccion
 import cl.induztek.app.ui.theme.Dimens
 import cl.induztek.app.ui.theme.InduztekAppTheme
@@ -53,6 +50,7 @@ fun CambiarClaveScreen(
     // obligatorio = false: el usuario la cambia cuando quiere desde "Mi perfil" (con flecha para volver).
     obligatorio: Boolean = true,
     onVolver: () -> Unit = {},
+    menu: OpcionesMenu? = null,
     viewModel: CambiarClaveViewModel = viewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -66,7 +64,8 @@ fun CambiarClaveScreen(
         onGuardar = { viewModel.onGuardar(usuario, onClaveCambiada) },
         onCerrarSesion = onCerrarSesion,
         obligatorio = obligatorio,
-        onVolver = onVolver
+        onVolver = onVolver,
+        menu = menu
     )
 }
 
@@ -81,26 +80,16 @@ fun CambiarClaveContent(
     onGuardar: () -> Unit,
     onCerrarSesion: () -> Unit,
     obligatorio: Boolean = true,
-    onVolver: () -> Unit = {}
+    onVolver: () -> Unit = {},
+    menu: OpcionesMenu? = null
 ) {
     Scaffold(
         topBar = {
             if (!obligatorio) {
-                TopAppBar(
-                    title = { Text(stringResource(R.string.titulo_cambiar_clave_voluntaria)) },
-                    navigationIcon = {
-                        IconButton(onClick = onVolver) {
-                            Icon(
-                                painter = painterResource(R.drawable.ic_volver),
-                                contentDescription = stringResource(R.string.cd_volver)
-                            )
-                        }
-                    },
-                    colors = TopAppBarDefaults.topAppBarColors(
-                        containerColor = MaterialTheme.colorScheme.primary,
-                        titleContentColor = MaterialTheme.colorScheme.onPrimary,
-                        navigationIconContentColor = MaterialTheme.colorScheme.onPrimary
-                    )
+                BarraSuperior(
+                    titulo = stringResource(R.string.titulo_cambiar_clave_voluntaria),
+                    onVolver = onVolver,
+                    menu = menu
                 )
             }
         },

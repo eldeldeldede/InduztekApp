@@ -11,17 +11,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
@@ -31,11 +26,13 @@ import cl.induztek.app.R
 import cl.induztek.app.model.CrearUsuarioUiState
 import cl.induztek.app.model.Usuario
 import cl.induztek.app.network.RolDto
+import cl.induztek.app.ui.components.BarraSuperior
 import cl.induztek.app.ui.components.BotonPrincipal
 import cl.induztek.app.ui.components.BotonSecundario
 import cl.induztek.app.ui.components.CampoTexto
 import cl.induztek.app.ui.components.ListaDesplegable
 import cl.induztek.app.ui.components.MensajeError
+import cl.induztek.app.ui.components.OpcionesMenu
 import cl.induztek.app.ui.components.soltarFocoAlTocar
 import cl.induztek.app.ui.components.TarjetaSeccion
 import cl.induztek.app.ui.theme.Dimens
@@ -51,6 +48,7 @@ import cl.induztek.app.viewmodel.CrearUsuarioViewModel
 fun CrearUsuarioScreen(
     jefe: Usuario, // quien crea la cuenta (Jefe técnico; Técnico/Ingeniero solo pueden crear clientes)
     onVolver: () -> Unit,
+    menu: OpcionesMenu? = null,
     viewModel: CrearUsuarioViewModel = viewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -58,6 +56,7 @@ fun CrearUsuarioScreen(
     CrearUsuarioContent(
         uiState = uiState,
         onVolver = onVolver,
+        menu = menu,
         onRutCambia = viewModel::onRutCambia,
         onRutTermina = viewModel::onRutTermina,
         onNombreCambia = viewModel::onNombreCambia,
@@ -77,6 +76,7 @@ fun CrearUsuarioScreen(
 fun CrearUsuarioContent(
     uiState: CrearUsuarioUiState,
     onVolver: () -> Unit,
+    menu: OpcionesMenu? = null,
     onRutCambia: (String) -> Unit,
     onRutTermina: () -> Unit = {},
     onNombreCambia: (String) -> Unit,
@@ -91,21 +91,10 @@ fun CrearUsuarioContent(
 ) {
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text(stringResource(if (uiState.rolFijo) R.string.titulo_crear_cliente else R.string.titulo_crear_usuario)) },
-                navigationIcon = {
-                    IconButton(onClick = onVolver) {
-                        Icon(
-                            painter = painterResource(R.drawable.ic_volver),
-                            contentDescription = stringResource(R.string.cd_volver)
-                        )
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.primary,
-                    titleContentColor = MaterialTheme.colorScheme.onPrimary,
-                    navigationIconContentColor = MaterialTheme.colorScheme.onPrimary
-                )
+            BarraSuperior(
+                titulo = stringResource(if (uiState.rolFijo) R.string.titulo_crear_cliente else R.string.titulo_crear_usuario),
+                onVolver = onVolver,
+                menu = menu
             )
         },
         containerColor = MaterialTheme.colorScheme.background

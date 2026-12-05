@@ -16,20 +16,15 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
 import androidx.compose.material3.Button
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -45,12 +40,14 @@ import cl.induztek.app.model.TipoEstadoProtocolo
 import cl.induztek.app.model.TipoResultado
 import cl.induztek.app.model.TipoVisita
 import cl.induztek.app.model.Visita
+import cl.induztek.app.ui.components.BarraSuperior
 import cl.induztek.app.ui.components.BotonPrincipal
 import cl.induztek.app.ui.components.CampoTexto
 import cl.induztek.app.ui.components.Etiqueta
 import cl.induztek.app.ui.components.EtiquetaEstado
 import cl.induztek.app.ui.components.EtiquetaResultado
 import cl.induztek.app.ui.components.MensajeError
+import cl.induztek.app.ui.components.OpcionesMenu
 import cl.induztek.app.ui.components.soltarFocoAlTocar
 import cl.induztek.app.ui.components.TarjetaSeccion
 import cl.induztek.app.ui.theme.Advertencia
@@ -66,6 +63,7 @@ import java.time.LocalDateTime
 @Composable
 fun CierreVisitaScreen(
     onVolver: () -> Unit,
+    menu: OpcionesMenu? = null,
     onAbrirProtocolo: (Long) -> Unit,
     viewModel: CierreVisitaViewModel = viewModel()
 ) {
@@ -74,6 +72,7 @@ fun CierreVisitaScreen(
     CierreVisitaContent(
         uiState = uiState,
         onVolver = onVolver,
+        menu = menu,
         onAbrirProtocolo = onAbrirProtocolo,
         onNombreCambia = viewModel::onNombreCambia,
         onRutCambia = viewModel::onRutCambia,
@@ -89,6 +88,7 @@ fun CierreVisitaScreen(
 fun CierreVisitaContent(
     uiState: CierreVisitaUiState,
     onVolver: () -> Unit,
+    menu: OpcionesMenu? = null,
     onNombreCambia: (String) -> Unit,
     onRutCambia: (String) -> Unit,
     onRutTermina: () -> Unit = {},
@@ -99,23 +99,10 @@ fun CierreVisitaContent(
 ) {
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = {
-                    Text(stringResource(if (uiState.soloConsulta) R.string.titulo_acta_visita else R.string.titulo_cierre_visita))
-                },
-                navigationIcon = {
-                    IconButton(onClick = onVolver) {
-                        Icon(
-                            painter = painterResource(R.drawable.ic_volver),
-                            contentDescription = stringResource(R.string.cd_volver)
-                        )
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.primary,
-                    titleContentColor = MaterialTheme.colorScheme.onPrimary,
-                    navigationIconContentColor = MaterialTheme.colorScheme.onPrimary
-                )
+            BarraSuperior(
+                titulo = stringResource(if (uiState.soloConsulta) R.string.titulo_acta_visita else R.string.titulo_cierre_visita),
+                onVolver = onVolver,
+                menu = menu
             )
         },
         containerColor = MaterialTheme.colorScheme.background

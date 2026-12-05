@@ -13,13 +13,10 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -36,6 +33,7 @@ import cl.induztek.app.model.InstalacionesUiState
 import cl.induztek.app.model.Usuario
 import cl.induztek.app.ui.components.CampoTexto
 import cl.induztek.app.ui.components.AccionMenu
+import cl.induztek.app.ui.components.BarraSuperior
 import cl.induztek.app.ui.components.MenuLateral
 import cl.induztek.app.ui.theme.Dimens
 import cl.induztek.app.ui.theme.InduztekAppTheme
@@ -99,21 +97,9 @@ fun InstalacionesContent(
             }
         },
         topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.titulo_instalaciones)) },
-                navigationIcon = {
-                    IconButton(onClick = onAbrirMenu) {
-                        Icon(
-                            painter = painterResource(R.drawable.ic_menu),
-                            contentDescription = stringResource(R.string.cd_menu)
-                        )
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.primary,
-                    titleContentColor = MaterialTheme.colorScheme.onPrimary,
-                    navigationIconContentColor = MaterialTheme.colorScheme.onPrimary
-                )
+            BarraSuperior(
+                titulo = stringResource(R.string.titulo_instalaciones),
+                onAbrirMenu = onAbrirMenu
             )
         },
         containerColor = MaterialTheme.colorScheme.background

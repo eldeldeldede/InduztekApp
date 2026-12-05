@@ -199,6 +199,7 @@
     <!-- Accesibilidad -->
     <string name="cd_foto_placa">Foto de la placa del equipo</string>
     <string name="cd_menu">Abrir menú</string>
+    <string name="cd_menu_usuario">Menú de usuario</string>
     <string name="cd_volver">Volver</string>
     <string name="cd_mostrar_contrasena">Mostrar contraseña</string>
     <string name="cd_ocultar_contrasena">Ocultar contraseña</string>

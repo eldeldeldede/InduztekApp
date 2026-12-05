@@ -31,8 +31,18 @@ import kotlinx.coroutines.launch
 //  en MiRegistro): saludo con el nombre y el rol, y "Cerrar sesión" con confirmación.
 //  `contenido` recibe la función para ABRIR el menú (la usa el ícono de la barra superior).
 // =====================================================================
-// Un ítem del menú: lo que dice, su ícono y qué hace. Cada rol recibe SU lista (la arma AppNavegacion).
-data class AccionMenu(val etiqueta: String, val icono: Int, val onClick: () -> Unit)
+// Un ítem del menú: lo que dice, su ícono, a qué ruta lleva y qué hace.
+// Cada rol recibe SU lista (la arma AppNavegacion). La ruta sirve para ocultar la opción de la
+// pantalla en la que ya se está.
+data class AccionMenu(val etiqueta: String, val icono: Int, val ruta: String, val onClick: () -> Unit)
+
+// Lo que necesita el menú de usuario de las demás pantallas (el desplegable de BarraSuperior):
+// quién inició sesión, sus acciones según el rol y cómo cerrar sesión.
+data class OpcionesMenu(
+    val usuario: Usuario,
+    val acciones: List<AccionMenu>,
+    val onCerrarSesion: () -> Unit
+)
 
 @Composable
 fun MenuLateral(
@@ -47,21 +57,12 @@ fun MenuLateral(
 
     // Confirmación antes de cerrar sesión (AlertDialog, como en MiRegistro)
     if (mostrarDialogo) {
-        AlertDialog(
-            onDismissRequest = { mostrarDialogo = false },
-            title = { Text(stringResource(R.string.dialogo_titulo)) },
-            text = { Text(stringResource(R.string.dialogo_mensaje)) },
-            confirmButton = {
-                TextButton(onClick = {
-                    mostrarDialogo = false
-                    onCerrarSesion()
-                }) { Text(stringResource(R.string.menu_cerrar_sesion)) }
+        DialogoCerrarSesion(
+            onConfirmar = {
+                mostrarDialogo = false
+                onCerrarSesion()
             },
-            dismissButton = {
-                TextButton(onClick = { mostrarDialogo = false }) {
-                    Text(stringResource(R.string.dialogo_cancelar))
-                }
-            }
+            onCancelar = { mostrarDialogo = false }
         )
     }
 
@@ -106,4 +107,20 @@ fun MenuLateral(
     ) {
         contenido { scope.launch { estadoMenu.open() } }
     }
+}
+
+// El mismo diálogo de confirmación lo usan el menú lateral y el menú desplegable
+@Composable
+fun DialogoCerrarSesion(onConfirmar: () -> Unit, onCancelar: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onCancelar,
+        title = { Text(stringResource(R.string.dialogo_titulo)) },
+        text = { Text(stringResource(R.string.dialogo_mensaje)) },
+        confirmButton = {
+            TextButton(onClick = onConfirmar) { Text(stringResource(R.string.menu_cerrar_sesion)) }
+        },
+        dismissButton = {
+            TextButton(onClick = onCancelar) { Text(stringResource(R.string.dialogo_cancelar)) }
+        }
+    )
 }

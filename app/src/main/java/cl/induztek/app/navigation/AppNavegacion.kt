@@ -34,6 +34,7 @@ import cl.induztek.app.R
 import cl.induztek.app.model.Usuario
 import androidx.compose.ui.res.stringResource
 import cl.induztek.app.ui.components.AccionMenu
+import cl.induztek.app.ui.components.OpcionesMenu
 import cl.induztek.app.ui.screens.PerfilScreen
 import cl.induztek.app.ui.screens.RecuperarClaveScreen
 import cl.induztek.app.ui.screens.ActasScreen
@@ -102,6 +103,17 @@ fun AppNavegacion() {
     LaunchedEffect(usuarioActual, entradaActual?.destination?.route) {
         val ruta = entradaActual?.destination?.route
         if (usuarioActual == null && ruta != null && ruta != Rutas.LOGIN && ruta != Rutas.RECUPERAR_CLAVE) irAlLogin(navController)
+    }
+
+    // Opciones del menú de usuario (las mismas del menú lateral) para el desplegable de las demás pantallas
+    // Se quita la opción de la pantalla actual (si estoy en "Mi perfil", no la ofrece de nuevo)
+    val rutaActual = entradaActual?.destination?.route
+    val opcionesMenu = usuarioActual?.let { usuario ->
+        OpcionesMenu(
+            usuario = usuario,
+            acciones = accionesDelMenu(usuario, navController).filter { it.ruta != rutaActual },
+            onCerrarSesion = { sesionViewModel.cerrarSesion() }
+        )
     }
 
     // Recurso nativo: estado de la red. El aviso se dibuja encima de TODAS las pantallas (abajo).
@@ -175,6 +187,7 @@ fun AppNavegacion() {
                 PerfilScreen(
                     usuario = usuario,
                     onVolver = { navController.popBackStack() },
+                    menu = opcionesMenu,
                     onUsuarioActualizado = { actualizado -> sesionViewModel.actualizarUsuario(actualizado) },
                     onCambiarClave = { navController.navigate(Rutas.CAMBIAR_CLAVE_VOLUNTARIO) }
                 )
@@ -187,7 +200,8 @@ fun AppNavegacion() {
                     obligatorio = false,
                     onClaveCambiada = { navController.popBackStack() },
                     onCerrarSesion = { sesionViewModel.cerrarSesion() },
-                    onVolver = { navController.popBackStack() }
+                    onVolver = { navController.popBackStack() },
+                    menu = opcionesMenu
                 )
             }
 
@@ -203,7 +217,7 @@ fun AppNavegacion() {
                 LaunchedEffect(usuario.codigoRol) {
                     if (usuario.codigoRol != CodigoRol.JEFE_TECNICO) viewModel.soloClientes()
                 }
-                CrearUsuarioScreen(jefe = usuario, onVolver = { navController.popBackStack() }, viewModel = viewModel)
+                CrearUsuarioScreen(jefe = usuario, onVolver = { navController.popBackStack() }, menu = opcionesMenu, viewModel = viewModel)
             }
 
             composable(Rutas.TRABAJADORES) { entrada ->
@@ -216,6 +230,7 @@ fun AppNavegacion() {
                 AlReanudar(entrada) { viewModel.cargar(usuario) }
                 TrabajadoresScreen(
                     onVolver = { navController.popBackStack() },
+                    menu = opcionesMenu,
                     viewModel = viewModel
                 )
             }
@@ -230,6 +245,7 @@ fun AppNavegacion() {
                 AlReanudar(entrada) { viewModel.cargar(usuario) }
                 ClientesScreen(
                     onVolver = { navController.popBackStack() },
+                    menu = opcionesMenu,
                     onNuevoCliente = { navController.navigate(Rutas.CREAR_USUARIO) },
                     viewModel = viewModel
                 )
@@ -247,7 +263,7 @@ fun AppNavegacion() {
                 val idInstalacion = entrada.arguments?.getLong(Rutas.ARG_ID_INSTALACION) ?: 0L
                 val viewModel: InstalacionFormViewModel = viewModel()
                 LaunchedEffect(idInstalacion) { viewModel.cargar(idInstalacion, usuario) }
-                InstalacionFormScreen(onVolver = { navController.popBackStack() }, viewModel = viewModel)
+                InstalacionFormScreen(onVolver = { navController.popBackStack() }, menu = opcionesMenu, viewModel = viewModel)
             }
 
             composable(Rutas.INSTALACIONES) { entrada ->
@@ -277,6 +293,7 @@ fun AppNavegacion() {
                 EquiposScreen(
                     usuario = usuario,
                     onVolver = { navController.popBackStack() },
+                    menu = opcionesMenu,
                     onAltaEquipo = { navController.navigate(Rutas.altaEquipo(idInstalacion)) },
                     onVerHistorial = { idEquipo -> navController.navigate(Rutas.historialEquipo(idEquipo)) },
                     onNuevoProtocolo = { idEquipo -> navController.navigate(Rutas.nuevoProtocolo(idEquipo)) },
@@ -295,6 +312,7 @@ fun AppNavegacion() {
                 AltaEquipoScreen(
                     idInstalacion = idInstalacion,
                     onVolver = { navController.popBackStack() },
+                    menu = opcionesMenu,
                     onGuardado = { navController.popBackStack() },
                     // HU-01: el TAG ya existía -> se abre el historial del equipo ya registrado
                     onVerExistente = { idEquipo ->
@@ -321,6 +339,7 @@ fun AppNavegacion() {
                     idEquipo = idEquipo,
                     usuario = usuario,
                     onVolver = { navController.popBackStack() },
+                    menu = opcionesMenu,
                     onGuardado = { navController.popBackStack() },
                     onVerExistente = {}
                 )
@@ -337,6 +356,7 @@ fun AppNavegacion() {
                 HistorialEquipoScreen(
                     usuario = usuario,
                     onVolver = { navController.popBackStack() },
+                    menu = opcionesMenu,
                     // El personal puede abrir un protocolo para continuarlo o revisarlo
                     onAbrirProtocolo = { idProtocolo -> navController.navigate(Rutas.mediciones(idProtocolo)) },
                     viewModel = viewModel
@@ -353,6 +373,7 @@ fun AppNavegacion() {
                     idEquipo = idEquipo,
                     usuario = usuario,
                     onVolver = { navController.popBackStack() },
+                    menu = opcionesMenu,
                     // Al crear el protocolo se pasa a las mediciones; "atrás" ya no vuelve a este formulario
                     onProtocoloListo = { idProtocolo ->
                         navController.navigate(Rutas.mediciones(idProtocolo)) {
@@ -372,6 +393,7 @@ fun AppNavegacion() {
                 AlReanudar(entrada) { viewModel.cargar(idProtocolo, usuario) }
                 MedicionesScreen(
                     onVolver = { navController.popBackStack() },
+                    menu = opcionesMenu,
                     onCerrarVisita = { idVisita -> navController.navigate(Rutas.cierreVisita(idVisita)) },
                     viewModel = viewModel
                 )
@@ -387,6 +409,7 @@ fun AppNavegacion() {
                 AlReanudar(entrada) { viewModel.cargar(idInstalacion, usuario) }
                 ActasScreen(
                     onVolver = { navController.popBackStack() },
+                    menu = opcionesMenu,
                     onAbrirVisita = { idVisita -> navController.navigate(Rutas.cierreVisita(idVisita)) },
                     viewModel = viewModel
                 )
@@ -402,6 +425,7 @@ fun AppNavegacion() {
                 AlReanudar(entrada) { viewModel.cargar(idVisita, usuario) }
                 CierreVisitaScreen(
                     onVolver = { navController.popBackStack() },
+                    menu = opcionesMenu,
                     onAbrirProtocolo = { idProtocolo -> navController.navigate(Rutas.mediciones(idProtocolo)) },
                     viewModel = viewModel
                 )
@@ -416,17 +440,22 @@ fun AppNavegacion() {
 // Los ítems del menú lateral según el rol (cada rol ve solo lo que le corresponde)
 @Composable
 private fun accionesDelMenu(usuario: Usuario, navController: NavHostController): List<AccionMenu> = buildList {
-    add(AccionMenu(stringResource(R.string.menu_perfil), R.drawable.ic_persona) { navController.navigate(Rutas.PERFIL) })
+    add(AccionMenu(stringResource(R.string.menu_perfil), R.drawable.ic_persona, Rutas.PERFIL) { irDesdeMenu(navController, Rutas.PERFIL) })
     // Clientes: el personal los crea y edita (el Jefe además los desactiva)
     if (!usuario.esCliente) {
-        add(AccionMenu(stringResource(R.string.menu_clientes), R.drawable.ic_lista) { navController.navigate(Rutas.CLIENTES) })
+        add(AccionMenu(stringResource(R.string.menu_clientes), R.drawable.ic_lista, Rutas.CLIENTES) { irDesdeMenu(navController, Rutas.CLIENTES) })
     }
     if (usuario.codigoRol == CodigoRol.JEFE_TECNICO) {
-        add(AccionMenu(stringResource(R.string.menu_trabajadores), R.drawable.ic_persona) { navController.navigate(Rutas.TRABAJADORES) })
-        add(AccionMenu(stringResource(R.string.menu_crear_usuario), R.drawable.ic_agregar) {
-            navController.navigate(Rutas.CREAR_USUARIO)
+        add(AccionMenu(stringResource(R.string.menu_trabajadores), R.drawable.ic_persona, Rutas.TRABAJADORES) { irDesdeMenu(navController, Rutas.TRABAJADORES) })
+        add(AccionMenu(stringResource(R.string.menu_crear_usuario), R.drawable.ic_agregar, Rutas.CREAR_USUARIO) {
+            irDesdeMenu(navController, Rutas.CREAR_USUARIO)
         })
     }
+}
+
+// Abre una pantalla del menú. launchSingleTop: si ya está abierta no se apila otra copia encima
+private fun irDesdeMenu(navController: NavHostController, ruta: String) {
+    navController.navigate(ruta) { launchSingleTop = true }
 }
 
 // Vuelve al login y vacía el historial de pantallas (popUpTo(0) = hasta el principio)

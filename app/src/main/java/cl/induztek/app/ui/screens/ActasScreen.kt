@@ -12,18 +12,13 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -35,8 +30,10 @@ import cl.induztek.app.model.ActasUiState
 import cl.induztek.app.model.EstadoActa
 import cl.induztek.app.model.TipoVisita
 import cl.induztek.app.model.Visita
+import cl.induztek.app.ui.components.BarraSuperior
 import cl.induztek.app.ui.components.Etiqueta
 import cl.induztek.app.ui.components.EtiquetaResultado
+import cl.induztek.app.ui.components.OpcionesMenu
 import cl.induztek.app.ui.theme.Advertencia
 import cl.induztek.app.ui.theme.AdvertenciaFondo
 import cl.induztek.app.ui.theme.Dimens
@@ -50,11 +47,12 @@ import java.time.LocalDateTime
 @Composable
 fun ActasScreen(
     onVolver: () -> Unit,
+    menu: OpcionesMenu? = null,
     onAbrirVisita: (Long) -> Unit,
     viewModel: ActasViewModel
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    ActasContent(uiState = uiState, onVolver = onVolver, onAbrirVisita = onAbrirVisita)
+    ActasContent(uiState = uiState, onVolver = onVolver, menu = menu, onAbrirVisita = onAbrirVisita)
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -62,25 +60,15 @@ fun ActasScreen(
 fun ActasContent(
     uiState: ActasUiState,
     onVolver: () -> Unit,
+    menu: OpcionesMenu? = null,
     onAbrirVisita: (Long) -> Unit
 ) {
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text(uiState.instalacion?.nombre ?: stringResource(R.string.titulo_actas)) },
-                navigationIcon = {
-                    IconButton(onClick = onVolver) {
-                        Icon(
-                            painter = painterResource(R.drawable.ic_volver),
-                            contentDescription = stringResource(R.string.cd_volver)
-                        )
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.primary,
-                    titleContentColor = MaterialTheme.colorScheme.onPrimary,
-                    navigationIconContentColor = MaterialTheme.colorScheme.onPrimary
-                )
+            BarraSuperior(
+                titulo = uiState.instalacion?.nombre ?: stringResource(R.string.titulo_actas),
+                onVolver = onVolver,
+                menu = menu
             )
         },
         containerColor = MaterialTheme.colorScheme.background

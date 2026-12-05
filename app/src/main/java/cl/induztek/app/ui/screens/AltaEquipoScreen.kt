@@ -8,6 +8,7 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.ContextCompat
+import cl.induztek.app.ui.components.BarraSuperior
 import cl.induztek.app.ui.components.FotoPlaca
 import cl.induztek.app.util.FotosPlaca
 import androidx.compose.foundation.layout.Arrangement
@@ -30,14 +31,11 @@ import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -58,6 +56,7 @@ import cl.induztek.app.ui.components.BotonPrincipal
 import cl.induztek.app.ui.components.BotonSecundario
 import cl.induztek.app.ui.components.CampoTexto
 import cl.induztek.app.ui.components.MensajeError
+import cl.induztek.app.ui.components.OpcionesMenu
 import cl.induztek.app.ui.components.TarjetaSeccion
 import cl.induztek.app.ui.styles.EstilosCampo
 import cl.induztek.app.ui.theme.Advertencia
@@ -73,6 +72,7 @@ import androidx.compose.runtime.LaunchedEffect
 fun AltaEquipoScreen(
     idInstalacion: Long,
     onVolver: () -> Unit,
+    menu: OpcionesMenu? = null,
     onGuardado: () -> Unit,
     onVerExistente: (Long) -> Unit,
     viewModel: AltaEquipoViewModel = viewModel(),
@@ -121,6 +121,7 @@ fun AltaEquipoScreen(
         onTomarFoto = onTomarFoto,
         onQuitarFoto = viewModel::onQuitarFoto,
         onVolver = onVolver,
+        menu = menu,
         onTagCambia = viewModel::onTagCambia,
         onTipoSeleccionado = viewModel::onTipoSeleccionado,
         onMarcaCambia = viewModel::onMarcaCambia,
@@ -147,6 +148,7 @@ fun AltaEquipoContent(
     onTomarFoto: () -> Unit,
     onQuitarFoto: () -> Unit,
     onVolver: () -> Unit,
+    menu: OpcionesMenu? = null,
     onTagCambia: (String) -> Unit,
     onTipoSeleccionado: (Long) -> Unit,
     onMarcaCambia: (String) -> Unit,
@@ -165,21 +167,10 @@ fun AltaEquipoContent(
 ) {
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text(stringResource(if (uiState.modoEdicion) R.string.titulo_editar_equipo else R.string.titulo_alta_equipo)) },
-                navigationIcon = {
-                    IconButton(onClick = onVolver) {
-                        Icon(
-                            painter = painterResource(R.drawable.ic_volver),
-                            contentDescription = stringResource(R.string.cd_volver)
-                        )
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.primary,
-                    titleContentColor = MaterialTheme.colorScheme.onPrimary,
-                    navigationIconContentColor = MaterialTheme.colorScheme.onPrimary
-                )
+            BarraSuperior(
+                titulo = stringResource(if (uiState.modoEdicion) R.string.titulo_editar_equipo else R.string.titulo_alta_equipo),
+                onVolver = onVolver,
+                menu = menu
             )
         },
         containerColor = MaterialTheme.colorScheme.background
