@@ -16,8 +16,8 @@ android {
         applicationId = "cl.induztek.app"
         minSdk = 26 // java.time (LocalDate...) necesita API 26; RNF-08: celulares Android estándar
         targetSdk = 36
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = 2
+        versionName = "1.1"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
