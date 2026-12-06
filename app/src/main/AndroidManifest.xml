@@ -5,6 +5,8 @@
     <!-- Recursos del dispositivo: cámara (foto de la placa) y estado de la red (aviso sin señal) -->
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- Avisar cuando se sincronizan los cambios hechos sin conexión (se pide en tiempo de ejecución desde Android 13) -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- Hablar con los microservicios (Retrofit) -->
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- required=false: la app también se instala en equipos sin cámara -->

@@ -1,5 +1,11 @@
 package cl.induztek.app.navigation
 
+import cl.induztek.app.util.Notificaciones
+import androidx.compose.ui.platform.LocalContext
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.activity.compose.rememberLauncherForActivityResult
+import android.os.Build
+import android.Manifest
 import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -114,6 +120,19 @@ fun AppNavegacion() {
             acciones = accionesDelMenu(usuario, navController).filter { it.ruta != rutaActual },
             onCerrarSesion = { sesionViewModel.cerrarSesion() }
         )
+    }
+
+    // Recurso nativo: notificaciones. Desde Android 13 se pide el permiso al personal al iniciar sesión
+    // (el cliente solo consulta y no tiene nada que sincronizar). Si lo rechaza, la app sigue funcionando.
+    val contexto = LocalContext.current
+    val pedirPermisoNotificaciones = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
+    LaunchedEffect(usuarioActual?.idUsuario) {
+        val usuario = usuarioActual
+        if (usuario != null && !usuario.esCliente && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            !Notificaciones.tienePermiso(contexto)
+        ) {
+            pedirPermisoNotificaciones.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
     }
 
     // Recurso nativo: estado de la red. El aviso se dibuja encima de TODAS las pantallas (abajo).
