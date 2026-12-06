@@ -39,6 +39,6 @@ class CrearCuentaTest {
 
     @Test
     fun claveNuevaMala(){
-        assertEquals("Debe tener al menos 8 caracteres", ValidacionesFormulario.claveNueva("Induzet", "1234567"))
+        assertEquals("Debe tener al menos 6 caracteres", ValidacionesFormulario.claveNueva("Indu1", "1234567"))
     }
 }

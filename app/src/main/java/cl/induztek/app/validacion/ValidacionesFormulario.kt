@@ -120,7 +120,7 @@ object ValidacionesFormulario {
     // Mismas reglas que usuarios-service: mínimo 6 caracteres y distinta de la actual.
     fun claveNueva(nueva: String, actual: String): String? = when {
         nueva.isEmpty() -> "La nueva contraseña es obligatoria"
-        nueva.length < 8 -> "Debe tener al menos 8 caracteres"
+        nueva.length < 6 -> "Debe tener al menos 6 caracteres"
         nueva == actual -> "Debe ser distinta de la contraseña actual"
         else -> null
     }

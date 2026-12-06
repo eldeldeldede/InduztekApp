@@ -1,6 +1,9 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
+    jacoco
 }
 
 android {
@@ -19,9 +22,25 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    signingConfigs {
+        create("release") {
+            val propiedades = Properties()
+            val archivo = rootProject.file("keystore.properties")
+            if (archivo.exists()) archivo.inputStream().use { propiedades.load(it) }
+            storeFile = rootProject.file(propiedades.getProperty("storeFile", "keystore/induztek.jks"))
+            storePassword = propiedades.getProperty("storePassword")
+            keyAlias = propiedades.getProperty("keyAlias", "induztek")
+            keyPassword = propiedades.getProperty("keyPassword")
+        }
+    }
+
     buildTypes {
+        debug {
+            enableUnitTestCoverage = true
+        }
         release {
             isMinifyEnabled = false
+            signingConfig = signingConfigs.getByName("release")
         }
     }
     compileOptions {
@@ -49,10 +68,34 @@ dependencies {
     implementation(libs.retrofit.converter.gson)              // JSON <-> clases Kotlin
     implementation(libs.okhttp)                               // motor HTTP (tiempos de espera)
     testImplementation(libs.junit)
+    testImplementation(libs.mockk)
+    testImplementation(libs.kotlinx.coroutines.test)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(libs.androidx.junit)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
     debugImplementation(libs.androidx.compose.ui.tooling)
+}
+// Cobertura de la lógica de la app (ViewModels y validaciones) con los tests unitarios.
+// Ejecutar:  gradlew coberturaLogica
+// Informe:   app/build/reports/jacoco/coberturaLogica/html/index.html
+tasks.register<JacocoReport>("coberturaLogica") {
+    group = "verification"
+    description = "Cobertura de los paquetes viewmodel y validacion"
+    dependsOn("testDebugUnitTest")
+    val clases = layout.buildDirectory.dir("intermediates/built_in_kotlinc/debug/compileDebugKotlin/classes")
+    classDirectories.setFrom(
+        fileTree(clases) {
+            include("cl/induztek/app/viewmodel/**", "cl/induztek/app/validacion/**")
+        }
+    )
+    sourceDirectories.setFrom(files("src/main/java"))
+    executionData.setFrom(
+        layout.buildDirectory.file("outputs/unit_test_code_coverage/debugUnitTest/testDebugUnitTest.exec")
+    )
+    reports {
+        html.required.set(true)
+        xml.required.set(true)
+    }
 }
