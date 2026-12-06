@@ -6,15 +6,20 @@ import cl.induztek.app.model.Instalacion
 import cl.induztek.app.model.TipoEquipo
 import cl.induztek.app.model.Usuario
 import cl.induztek.app.network.ApiClient
+import cl.induztek.app.network.EquipoDto
 import cl.induztek.app.network.EquipoSolicitud
+import cl.induztek.app.network.InstalacionDto
 import cl.induztek.app.network.InstalacionSolicitud
 import cl.induztek.app.network.ResultadoRed
-import cl.induztek.app.network.EquipoDto
-import cl.induztek.app.network.InstalacionDto
 import cl.induztek.app.network.TipoEquipoDto
 import cl.induztek.app.network.llamarApi
 import cl.induztek.app.network.llamarConCache
 import cl.induztek.app.network.mapear
+import cl.induztek.app.util.FotosPlaca
+import java.io.File
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.MultipartBody
+import okhttp3.RequestBody.Companion.toRequestBody
 
 // =====================================================================
 //  EquipoRepositorio.kt — instalaciones, equipos y catálogos (equipos-service)
@@ -57,6 +62,20 @@ class EquipoRepositorio(private val usuarios: UsuarioRepositorio) {
 
     suspend fun crearEquipo(equipo: Equipo): ResultadoRed<Equipo> =
         llamarApi { ApiClient.equipos.crearEquipo(equipo.aSolicitud()) }.mapear { it.aEquipo() }
+
+    // Sube la foto de placa recién tomada. El servidor guarda el archivo y en la BD queda solo su URL.
+    suspend fun subirFoto(idActor: Long, idEquipo: Long, rutaFoto: String): ResultadoRed<Equipo> {
+        val contenido = FotosPlaca.comprimirParaSubir(rutaFoto)
+            ?: return ResultadoRed.ErrorServidor(400, "No se pudo leer la foto tomada")
+        val parte = MultipartBody.Part.createFormData(
+            "archivo", File(rutaFoto).name, contenido.toRequestBody("image/jpeg".toMediaType())
+        )
+        return llamarApi { ApiClient.equipos.subirFoto(idActor, idEquipo, parte) }.mapear { it.aEquipo() }
+    }
+
+    // Bytes de la foto de placa guardada en el servidor (el cliente solo puede ver la de sus equipos).
+    suspend fun fotoPlaca(fotoUrl: String, usuario: Usuario): ResultadoRed<ByteArray> =
+        llamarApi { ApiClient.equipos.descargarFoto(fotoUrl.removePrefix("/"), clienteDe(usuario)).bytes() }
 
     // Solo el Jefe técnico puede editar un equipo: el servidor lo valida con el id de quien hace el cambio.
     suspend fun actualizarEquipo(idActor: Long, equipo: Equipo): ResultadoRed<Equipo> =

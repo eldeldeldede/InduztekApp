@@ -19,6 +19,7 @@ import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -175,5 +176,46 @@ class AltaEquipoViewModelTest {
         vm.onLimpiar()
         assertEquals("", vm.uiState.value.tag)
         assertEquals(2, vm.uiState.value.tipos.size)
+    }
+
+    @Test
+    fun equipoConFotoSubeLaFotoDespuesDeCrearlo() {
+        val creado = Equipo(idEquipo = 5, idInstalacion = 1, tag = "TR-01", idTipoEquipo = 1)
+        coEvery { equiposFalso.crearEquipo(any()) } returns ResultadoRed.Exito(creado)
+        coEvery { equiposFalso.subirFoto(3, 5, "/no/existe/placa.jpg") } returns
+            ResultadoRed.Exito(creado.copy(fotoUrl = "/api/equipos/5/foto"))
+        val vm = viewModelConDatosValidos()
+        vm.onFotoTomada("/no/existe/placa.jpg")
+        var guardado = false
+        vm.onGuardar(1, 3) { guardado = true }
+        assertTrue(guardado)
+        assertNull(vm.uiState.value.fotoPlaca)
+        coVerify(exactly = 1) { equiposFalso.subirFoto(3, 5, "/no/existe/placa.jpg") }
+    }
+
+    @Test
+    fun siLaFotoNoSeSubeSoloSeReintentaLaFoto() {
+        val creado = Equipo(idEquipo = 5, idInstalacion = 1, tag = "TR-01", idTipoEquipo = 1)
+        coEvery { equiposFalso.crearEquipo(any()) } returns ResultadoRed.Exito(creado)
+        coEvery { equiposFalso.subirFoto(any(), any(), any()) } returns ResultadoRed.SinConexion
+        val vm = viewModelConDatosValidos()
+        vm.onFotoTomada("/no/existe/placa.jpg")
+        var guardado = false
+        vm.onGuardar(1, 3) { guardado = true }
+        assertFalse(guardado)
+        assertEquals(
+            "El equipo quedó guardado, pero la foto no se pudo subir (sin conexión con el servidor). " +
+                "Toca Guardar para reintentar o Quitar foto para terminar sin ella.",
+            vm.uiState.value.errorFoto
+        )
+
+        coEvery { equiposFalso.subirFoto(any(), any(), any()) } returns ResultadoRed.ErrorServidor(400, "La foto debe ser una imagen JPG")
+        vm.onGuardar(1, 3) { guardado = true }
+        assertFalse(guardado)
+
+        vm.onQuitarFoto()
+        vm.onGuardar(1, 3) { guardado = true }
+        assertTrue(guardado)
+        coVerify(exactly = 1) { equiposFalso.crearEquipo(any()) }
     }
 }

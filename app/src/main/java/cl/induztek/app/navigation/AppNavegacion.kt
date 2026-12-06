@@ -330,6 +330,7 @@ fun AppNavegacion() {
                 val idInstalacion = entrada.arguments?.getLong(Rutas.ARG_ID_INSTALACION) ?: 0L
                 AltaEquipoScreen(
                     idInstalacion = idInstalacion,
+                    usuario = usuarioActual,
                     onVolver = { navController.popBackStack() },
                     menu = opcionesMenu,
                     onGuardado = { navController.popBackStack() },

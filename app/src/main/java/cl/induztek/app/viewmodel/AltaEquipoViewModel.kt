@@ -40,6 +40,10 @@ class AltaEquipoViewModel(application: Application) : AndroidViewModel(applicati
     private var idInstalacionEdicion = 0L
     private var idActor = 0L
 
+    // Si el equipo se creó pero la foto no se pudo subir, se guarda su id: al tocar Guardar otra vez
+    // solo se reintenta la foto (no se vuelve a crear el equipo).
+    private var idEquipoSinFoto = 0L
+
     fun cargarParaEditar(idEquipo: Long, usuario: Usuario) {
         if (idEquipoEdicion == idEquipo) return
         idEquipoEdicion = idEquipo
@@ -101,8 +105,14 @@ class AltaEquipoViewModel(application: Application) : AndroidViewModel(applicati
         _uiState.update { AltaEquipoUiState(tipos = it.tipos, idTipoEquipo = it.idTipoEquipo) }
     }
 
-    fun onGuardar(idInstalacion: Long, alGuardar: () -> Unit) {
+    fun onGuardar(idInstalacion: Long, idUsuario: Long = idActor, alGuardar: () -> Unit) {
         val e = _uiState.value
+
+        if (idEquipoSinFoto != 0L) {
+            _uiState.update { it.copy(guardando = true, errorFoto = null) }
+            viewModelScope.launch { subirFoto(idUsuario, idEquipoSinFoto, e.fotoPlaca, alGuardar) }
+            return
+        }
 
         val errorTag = ValidacionesFormulario.tag(e.tag)
         val errorAnio = ValidacionesFormulario.anioFabricacion(e.anioFabricacion)
@@ -156,8 +166,9 @@ class AltaEquipoViewModel(application: Application) : AndroidViewModel(applicati
             }
             when (val r = resultado) {
                 is ResultadoRed.Exito -> {
-                    _uiState.update { it.copy(guardando = false, guardadoExitoso = true, errorGeneral = null) }
-                    alGuardar()
+                    // Alta con foto: primero se crea el equipo y luego se sube la foto con su id.
+                    if (!e.modoEdicion && e.fotoPlaca != null) subirFoto(idUsuario, r.datos.idEquipo, e.fotoPlaca, alGuardar)
+                    else terminar(alGuardar)
                 }
                 is ResultadoRed.ErrorServidor ->
                     if (r.codigo == 409) {
@@ -178,5 +189,40 @@ class AltaEquipoViewModel(application: Application) : AndroidViewModel(applicati
                 }
             }
         }
+    }
+
+    // La foto se envía al servidor (equipos-service la guarda y registra solo su URL). Al subirla,
+    // se borra la copia del teléfono: la foto queda solo en el servidor.
+    private suspend fun subirFoto(idUsuario: Long, idEquipo: Long, rutaFoto: String?, alGuardar: () -> Unit) {
+        if (rutaFoto == null) {
+            terminar(alGuardar) // en el reintento se quitó la foto: se termina sin ella
+            return
+        }
+        when (val r = Repositorios.equipos.subirFoto(idUsuario, idEquipo, rutaFoto)) {
+            is ResultadoRed.Exito -> {
+                FotosPlaca.borrar(rutaFoto)
+                _uiState.update { it.copy(fotoPlaca = null) }
+                terminar(alGuardar)
+            }
+            is ResultadoRed.ErrorServidor -> falloFoto(idEquipo, r.mensaje)
+            ResultadoRed.SinConexion -> falloFoto(idEquipo, "sin conexión con el servidor")
+        }
+    }
+
+    private fun falloFoto(idEquipo: Long, motivo: String) {
+        idEquipoSinFoto = idEquipo
+        _uiState.update {
+            it.copy(
+                guardando = false,
+                errorFoto = "El equipo quedó guardado, pero la foto no se pudo subir ($motivo). " +
+                    "Toca Guardar para reintentar o Quitar foto para terminar sin ella."
+            )
+        }
+    }
+
+    private fun terminar(alGuardar: () -> Unit) {
+        idEquipoSinFoto = 0L
+        _uiState.update { it.copy(guardando = false, guardadoExitoso = true, errorGeneral = null) }
+        alGuardar()
     }
 }

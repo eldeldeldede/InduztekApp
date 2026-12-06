@@ -49,7 +49,8 @@ data class EquipoDto(
     val tensionSecundariaKv: Double?,
     val corrienteNominalA: Double?,
     val maxContactosUohm: Double?,
-    val observaciones: String?
+    val observaciones: String?,
+    val fotoUrl: String? = null            // dirección de la foto de placa en equipos-service (o null)
 )
 
 @Keep

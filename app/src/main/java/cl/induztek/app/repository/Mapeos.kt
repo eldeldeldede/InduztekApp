@@ -64,6 +64,7 @@ fun EquipoDto.aEquipo(): Equipo = Equipo(
     corrienteNominalA = corrienteNominalA,
     maxContactosUohm = maxContactosUohm,
     observaciones = observaciones,
+    fotoUrl = fotoUrl,
     tipoEquipoNombre = tipoEquipoNombre ?: ""
 )
 

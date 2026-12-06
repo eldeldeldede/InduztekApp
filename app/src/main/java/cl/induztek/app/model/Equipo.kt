@@ -15,6 +15,7 @@ data class Equipo(
     val corrienteNominalA: Double? = null,
     val maxContactosUohm: Double? = null,
     val observaciones: String? = null,
-    val fotoPlaca: String? = null,
+    val fotoPlaca: String? = null,          // ruta local de la foto recién tomada (solo durante el alta)
+    val fotoUrl: String? = null,            // dirección de la foto guardada en el servidor
     val tipoEquipoNombre: String = ""
 )

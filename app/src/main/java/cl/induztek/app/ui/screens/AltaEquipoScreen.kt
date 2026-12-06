@@ -136,7 +136,7 @@ fun AltaEquipoScreen(
         onObservacionesCambia = viewModel::onObservacionesCambia,
         onLimpiar = viewModel::onLimpiar,
 
-        onGuardar = { viewModel.onGuardar(idInstalacion, onGuardado) },
+        onGuardar = { viewModel.onGuardar(idInstalacion, usuario?.idUsuario ?: 0L, onGuardado) },
         onVerExistente = onVerExistente
     )
 }
