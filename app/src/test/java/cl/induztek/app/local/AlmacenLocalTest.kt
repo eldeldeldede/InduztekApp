@@ -21,7 +21,7 @@ class AlmacenLocalTest {
     private fun operacion(tipo: TipoOperacion) = OperacionPendiente(0, tipo, 3, "op")
 
     @Test
-    fun `los ids locales son negativos y distintos`() {
+    fun idsLocalesSonNegativosYDistintos() {
         val a = AlmacenLocal.nuevoIdLocal()
         val b = AlmacenLocal.nuevoIdLocal()
         assertTrue(a < 0 && b < 0)
@@ -30,7 +30,7 @@ class AlmacenLocalTest {
     }
 
     @Test
-    fun `la cola conserva el orden y asigna numeros crecientes`() {
+    fun colaConservaElOrdenYAsignaNumerosCrecientes() {
         val primera = AlmacenLocal.encolar(operacion(TipoOperacion.CREAR_VISITA))
         val segunda = AlmacenLocal.encolar(operacion(TipoOperacion.CREAR_PROTOCOLO))
         assertTrue(segunda.id > primera.id)

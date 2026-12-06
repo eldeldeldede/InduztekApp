@@ -7,13 +7,13 @@ import org.junit.Test
 class ValidacionesRecuperacionTest {
 
     @Test
-    fun `un codigo de 6 digitos es valido`() {
+    fun codigoDeSeisDigitosEsValido() {
         assertNull(ValidacionesFormulario.codigoRecuperacion("123456"))
         assertNull(ValidacionesFormulario.codigoRecuperacion(" 004821 "))
     }
 
     @Test
-    fun `un codigo con letras o de otro largo se rechaza`() {
+    fun codigoConLetrasODeOtroLargoSeRechaza() {
         assertNotNull(ValidacionesFormulario.codigoRecuperacion("12345"))
         assertNotNull(ValidacionesFormulario.codigoRecuperacion("1234567"))
         assertNotNull(ValidacionesFormulario.codigoRecuperacion("12a456"))

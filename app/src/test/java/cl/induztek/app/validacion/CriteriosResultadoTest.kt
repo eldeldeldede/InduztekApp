@@ -68,4 +68,51 @@ class CriteriosResultadoTest {
         assertNull(ClimaDto(ClimaActualDto(temperatura = 20.0, humedad = null)).aCondicion())
         assertNull(ClimaDto(null).aCondicion())
     }
+
+    @Test
+    fun aislacionConLecturaBajaOInvalida() {
+        assertEquals(RECHAZADO, CriteriosResultado.resultadoAislacion(50.0, 200.0))
+        assertNull(CriteriosResultado.resultadoAislacion(0.0, 200.0))
+        assertEquals(APROBADO, CriteriosResultado.resultadoAislacionSoloUnMinuto(150.0))
+        assertNull(CriteriosResultado.resultadoAislacionSoloUnMinuto(-1.0))
+    }
+
+    @Test
+    fun ttrSegunElErrorDeRelacion() {
+        assertEquals(APROBADO, CriteriosResultado.resultadoTtr(100.0, 100.5))
+        assertEquals(OBSERVADO, CriteriosResultado.resultadoTtr(100.0, 101.0))
+        assertEquals(RECHAZADO, CriteriosResultado.resultadoTtr(100.0, 102.0))
+        assertNull(CriteriosResultado.resultadoTtr(0.0, 100.0))
+    }
+
+    @Test
+    fun contactosSegunElMaximoDePlaca() {
+        assertEquals(APROBADO, CriteriosResultado.resultadoContactos(100.0, 100.0))
+        assertEquals(OBSERVADO, CriteriosResultado.resultadoContactos(120.0, 100.0))
+        assertEquals(RECHAZADO, CriteriosResultado.resultadoContactos(121.0, 100.0))
+        assertNull(CriteriosResultado.resultadoContactos(50.0, 0.0))
+    }
+
+    @Test
+    fun releSegunLaDiferenciaDeTiempo() {
+        assertEquals(APROBADO, CriteriosResultado.resultadoRele(100.0, 105.0))
+        assertEquals(OBSERVADO, CriteriosResultado.resultadoRele(100.0, 110.0))
+        assertEquals(RECHAZADO, CriteriosResultado.resultadoRele(100.0, 111.0))
+        assertEquals(RECHAZADO, CriteriosResultado.resultadoRele(100.0, 100.0, opero = false))
+        assertNull(CriteriosResultado.resultadoRele(0.0, 100.0))
+    }
+
+    @Test
+    fun variacionSignificativaSobreVeinticincoPorCiento() {
+        assertEquals(30.0, CriteriosResultado.variacionPorcentual(100.0, 130.0)!!, 1e-9)
+        assertNull(CriteriosResultado.variacionPorcentual(0.0, 130.0))
+        assertEquals(true, CriteriosResultado.esVariacionSignificativa(100.0, 130.0))
+        assertEquals(false, CriteriosResultado.esVariacionSignificativa(100.0, 120.0))
+        assertEquals(false, CriteriosResultado.esVariacionSignificativa(0.0, 120.0))
+    }
+
+    @Test
+    fun resultadoGlobalSinResultadosEsNulo() {
+        assertNull(CriteriosResultado.resultadoGlobal(listOf(null, null)))
+    }
 }
