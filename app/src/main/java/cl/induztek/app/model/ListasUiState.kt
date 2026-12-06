@@ -27,6 +27,7 @@ data class ComparacionValor(
 
 data class HistorialEquipoUiState(
     val equipo: Equipo? = null,
+    val fotoPlaca: ByteArray? = null,       // imagen descargada desde el servidor (null mientras no hay)
     val protocolos: List<ResumenProtocolo> = emptyList(),
     val comparaciones: List<ComparacionValor> = emptyList(),
     val hoy: LocalDate = LocalDate.now(),

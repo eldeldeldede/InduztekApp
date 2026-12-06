@@ -44,6 +44,11 @@ class HistorialEquipoViewModel(application: Application) : AndroidViewModel(appl
                 hoy = LocalDate.now(),
                 error = protocolos.mensajeError()
             )
+            // La foto se descarga después, para no retrasar el resto de la pantalla.
+            equipo.fotoUrl?.let { url ->
+                val foto = Repositorios.equipos.fotoPlaca(url, usuario)
+                if (foto is ResultadoRed.Exito) _uiState.value = _uiState.value.copy(fotoPlaca = foto.datos)
+            }
         }
     }
 

@@ -41,7 +41,7 @@ import cl.induztek.app.model.TipoEstadoProtocolo
 import cl.induztek.app.model.TipoResultado
 import cl.induztek.app.model.Usuario
 import cl.induztek.app.ui.components.BarraSuperior
-import cl.induztek.app.ui.components.FotoPlaca
+import cl.induztek.app.ui.components.FotoPlacaRemota
 import cl.induztek.app.ui.components.OpcionesMenu
 import cl.induztek.app.ui.components.Etiqueta
 import cl.induztek.app.ui.components.EtiquetaEstado
@@ -110,7 +110,7 @@ fun HistorialEquipoContent(
             contentPadding = PaddingValues(Dimens.espacioMedio),
             verticalArrangement = Arrangement.spacedBy(Dimens.espacioChico)
         ) {
-            item { DatosEquipo(equipo) }
+            item { DatosEquipo(equipo, uiState.fotoPlaca) }
 
             if (uiState.comparaciones.isNotEmpty()) {
                 item { Seccion(stringResource(R.string.seccion_comparacion)) }
@@ -147,7 +147,7 @@ private fun Seccion(titulo: String) {
 }
 
 @Composable
-private fun DatosEquipo(equipo: Equipo) {
+private fun DatosEquipo(equipo: Equipo, fotoPlaca: ByteArray? = null) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)
@@ -170,7 +170,7 @@ private fun DatosEquipo(equipo: Equipo) {
             equipo.maxContactosUohm?.let { Text(stringResource(R.string.dato_max_contactos, Unidades.formatear(it))) }
             equipo.observaciones?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
 
-            equipo.fotoPlaca?.let { FotoPlaca(ruta = it, modifier = Modifier.padding(top = 8.dp)) }
+            fotoPlaca?.let { FotoPlacaRemota(bytes = it, modifier = Modifier.padding(top = 8.dp)) }
         }
     }
 }

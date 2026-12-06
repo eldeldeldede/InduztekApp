@@ -134,4 +134,26 @@ class HistorialEquipoViewModelTest {
         vm.cargar(5, jefe)
         assertEquals(0, vm.uiState.value.comparaciones.size)
     }
+
+    @Test
+    fun equipoConFotoDescargaLaImagenDelServidor() {
+        val conFoto = transformador.copy(fotoUrl = "/api/equipos/5/foto")
+        coEvery { equiposFalso.equipo(5, cliente) } returns ResultadoRed.Exito(conFoto)
+        coEvery { protocolosFalso.protocolosPorEquipo(any(), any(), any()) } returns ResultadoRed.Exito(emptyList())
+        coEvery { equiposFalso.fotoPlaca("/api/equipos/5/foto", cliente) } returns ResultadoRed.Exito(byteArrayOf(1, 2, 3))
+        val vm = HistorialEquipoViewModel(mockk(relaxed = true))
+        vm.cargar(5, cliente)
+        assertEquals(3, vm.uiState.value.fotoPlaca?.size)
+        coVerify(exactly = 1) { equiposFalso.fotoPlaca("/api/equipos/5/foto", cliente) }
+    }
+
+    @Test
+    fun equipoSinFotoNoLaDescarga() {
+        coEvery { equiposFalso.equipo(5, cliente) } returns ResultadoRed.Exito(transformador)
+        coEvery { protocolosFalso.protocolosPorEquipo(any(), any(), any()) } returns ResultadoRed.Exito(emptyList())
+        val vm = HistorialEquipoViewModel(mockk(relaxed = true))
+        vm.cargar(5, cliente)
+        assertNull(vm.uiState.value.fotoPlaca)
+        coVerify(exactly = 0) { equiposFalso.fotoPlaca(any(), any()) }
+    }
 }

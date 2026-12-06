@@ -30,3 +30,20 @@ fun FotoPlaca(ruta: String, modifier: Modifier = Modifier) {
         )
     }
 }
+
+// Foto guardada en el servidor: llega como bytes (los descarga el ViewModel) y se muestra reducida.
+@Composable
+fun FotoPlacaRemota(bytes: ByteArray, modifier: Modifier = Modifier) {
+    val imagen = remember(bytes) { FotosPlaca.decodificarReducida(bytes)?.asImageBitmap() }
+    if (imagen != null) {
+        Image(
+            bitmap = imagen,
+            contentDescription = stringResource(R.string.cd_foto_placa),
+            contentScale = ContentScale.Crop,
+            modifier = modifier
+                .fillMaxWidth()
+                .heightIn(max = 220.dp)
+                .clip(RoundedCornerShape(12.dp))
+        )
+    }
+}
