@@ -15,12 +15,19 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import cl.induztek.app.repository.Sincronizador
+import cl.induztek.app.util.Notificaciones
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         // Lo único que se guarda en el teléfono: cola de cambios sin conexión y caché (ver AlmacenLocal)
         AlmacenLocal.iniciar(File(filesDir, "local"))
+        // Notificación al terminar de sincronizar lo hecho sin conexión (recurso nativo)
+        Notificaciones.crearCanal(this)
+        Sincronizador.alTerminar = { enviados, conError ->
+            Notificaciones.sincronizacionTerminada(applicationContext, enviados, conError)
+        }
         MonitorConexion.iniciar(this)
         EscalaFuente.cargar(this)
         enableEdgeToEdge()

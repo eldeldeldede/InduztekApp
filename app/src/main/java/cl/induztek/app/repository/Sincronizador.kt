@@ -43,6 +43,10 @@ object Sincronizador {
     private val _version = MutableStateFlow(0)
     val version: StateFlow<Int> = _version.asStateFlow()
 
+    // Se llama al terminar una sincronización con cuántos cambios se enviaron y cuántos fallaron.
+    // La asigna MainActivity para mostrar la notificación (así esta clase no depende de Android).
+    var alTerminar: ((enviados: Int, conError: Int) -> Unit)? = null
+
     sealed interface Paso {
         data object Listo : Paso
         data class Falla(val motivo: String) : Paso
@@ -54,17 +58,24 @@ object Sincronizador {
         try {
             _sincronizando.value = true
             val pendientes = AlmacenLocal.operaciones().filter { it.estado == EstadoOperacion.PENDIENTE }
+            var enviados = 0
+            var conError = 0
             for (operacion in pendientes) {
                 when (val paso = ejecutar(operacion)) {
-                    Paso.Listo -> AlmacenLocal.quitarOperacion(operacion.id)
-                    is Paso.Falla -> AlmacenLocal.actualizarOperacion(
-                        operacion.copy(estado = EstadoOperacion.FALLIDA, error = paso.motivo)
-                    )
+                    Paso.Listo -> {
+                        AlmacenLocal.quitarOperacion(operacion.id)
+                        enviados++
+                    }
+                    is Paso.Falla -> {
+                        AlmacenLocal.actualizarOperacion(operacion.copy(estado = EstadoOperacion.FALLIDA, error = paso.motivo))
+                        conError++
+                    }
                     Paso.SinRed -> break
                 }
             }
             AlmacenLocal.limpiarCopiasSinOperaciones()
             _version.value += 1
+            alTerminar?.invoke(enviados, conError)
         } finally {
             _sincronizando.value = false
             candado.unlock()

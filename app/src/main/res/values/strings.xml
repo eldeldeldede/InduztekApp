@@ -290,4 +290,11 @@
     <string name="campo_contacto_cargo">Cargo del contacto</string>
     <string name="btn_crear_usuario">Crear usuario</string>
     <string name="btn_creando">Creando…</string>
+    <!-- Notificaciones (recurso nativo) -->
+    <string name="canal_sincronizacion">Sincronización</string>
+    <string name="canal_sincronizacion_descripcion">Avisa cuando se envían al servidor los cambios hechos sin conexión.</string>
+    <string name="notif_sincronizado_titulo">Cambios sincronizados</string>
+    <string name="notif_sincronizado_texto">Se enviaron %1$d cambio(s) hechos sin conexión al servidor de Induztek.</string>
+    <string name="notif_sincronizado_con_error_titulo">Sincronización con errores</string>
+    <string name="notif_sincronizado_con_error_texto">Se enviaron %1$d cambio(s) y %2$d no se pudieron enviar. Revísalos en la barra de sincronización.</string>
 </resources>

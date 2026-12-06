@@ -9,7 +9,7 @@ package cl.induztek.app.network
 //  (ej. "192.168.1.50") y se permite esa IP en res/xml/network_security_config.xml.
 // =====================================================================
 object ApiConfig {
-    private const val HOST = "10.0.2.2"
+    private const val HOST = "192.168.1.86"
     private const val URL_GATEWAY = "http://$HOST:8080/"
 
     const val URL_USUARIOS = URL_GATEWAY
